@@ -17,6 +17,7 @@ ENTRY = (
 def main() -> None:
     assert 1 <= len(ENTRY) <= 180, len(ENTRY)
     assert len(ENTRY.split()) <= 25, len(ENTRY.split())
+    assert ENTRY.endswith("feelings."), ENTRY
     targets = ["entry.txt"]
     if os.path.isdir("/output"):
         targets.append("/output/entry.txt")
