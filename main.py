@@ -1,8 +1,9 @@
 """Print one error message for real life and write it to entry.txt.
 
-The program writes /output/entry.txt when that directory is available
-(the make.fun harness), and always writes ./entry.txt beside the working
-directory for local runs. Output is deterministic.
+The grader runs this from a read-only working directory, so the only
+file written there is /output/entry.txt (or $MAKEFUN_OUTPUT_DIR/entry.txt).
+A local ./entry.txt is written only when no output directory exists.
+Output is deterministic.
 """
 
 import os
@@ -18,12 +19,15 @@ def main() -> None:
     assert 1 <= len(ENTRY) <= 180, len(ENTRY)
     assert len(ENTRY.split()) <= 25, len(ENTRY.split())
     assert ENTRY.endswith("feelings."), ENTRY
-    targets = ["entry.txt"]
-    if os.path.isdir("/output"):
-        targets.append("/output/entry.txt")
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    if os.path.isdir(output_dir):
+        targets = [os.path.join(output_dir, "entry.txt")]
+    else:
+        targets = ["entry.txt"]
     for path in targets:
         with open(path, "w", encoding="utf-8") as fh:
             fh.write(ENTRY + "\n")
+        os.chmod(path, 0o644)
     print(ENTRY)
 
 
